@@ -125,7 +125,7 @@ def fig_tradeoff(e2, summary):
 
 def fig_churn(e1, sizes, summary):
     keys = ["LS", "MEAR-Full", "MEAR-v1(p80)", "SpecMEAR(t0.25)", "SpecMEAR+(t0.25)"]
-    fig, ax = plt.subplots(figsize=(W1, 1.75))
+    fig, ax = plt.subplots(figsize=(W1, 1.85))
     width = 0.16
     hatches = ["", "////", "", "\\\\\\\\", ""]
     for i, key in enumerate(keys):
@@ -141,8 +141,9 @@ def fig_churn(e1, sizes, summary):
     ax.set_ylabel("Route churn per snapshot (%)")
     ax.grid(True, axis="y")
     ax.set_axisbelow(True)
-    ax.legend(loc="upper left", ncol=3, fontsize=5.8)
-    ax.set_ylim(0, ax.get_ylim()[1] * 1.35)
+    ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.02, 1.0, 0.2), mode="expand", ncol=3,
+              fontsize=5.6, columnspacing=0.6, handlelength=1.4, handletextpad=0.4, borderaxespad=0.0)
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.05)
     fig.savefig(os.path.join(FIG, "fig_churn.pdf"))
     fig.savefig(os.path.join(FIG, "fig_churn.png"), dpi=200)
     plt.close(fig)
