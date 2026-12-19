@@ -81,7 +81,8 @@ def fig_runtime(e1, sizes, summary):
         styled(ax, key, sizes, [s[0] for s in stats], [s[1] for s in stats])
     ax.set_xlabel("Constellation size $N$ (satellites)")
     ax.set_ylabel("Controller time per snapshot (ms)")
-    ax.set_xticks(sizes)
+    ax.set_xticks(sizes, [str(int(n)) for n in sizes])
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.45)
     ax.grid(True)
     ax.legend(loc="upper left", ncol=2)
     fig.savefig(os.path.join(FIG, "fig_runtime.pdf"))
@@ -103,9 +104,16 @@ def fig_tradeoff(e2, summary):
         out[name] = list(zip(labels, xs, ys))
         lab = "MEAR [prior], $\\theta$ pctl" if name == "MEAR-v1" else "SpecMEAR, $\\tau$"
         ax.plot(xs, ys, color=col, marker=mk, label=lab)
+        seen = set()
         for x, y, t in zip(xs, ys, labels):
+            if (round(x, 1), round(y, 3)) in seen:
+                continue
+            seen.add((round(x, 1), round(y, 3)))
+            if name == "SpecMEAR" and t == "0.5":
+                t = "0.5, 1, 2"
             ax.annotate(t, (x, y), textcoords="offset points", xytext=(3, 3), fontsize=5.5, color=col)
     summary["tradeoff"] = out
+    ax.set_ylim(top=ax.get_ylim()[1] * 1.1)
     ax.set_xlabel("Embedding refresh fraction (%)")
     ax.set_ylabel("Mean surrogate cost gap (%)")
     ax.grid(True)
@@ -128,7 +136,7 @@ def fig_churn(e1, sizes, summary):
         ax.bar(xs, [s[0] for s in stats], width, yerr=[s[1] for s in stats], label=lab, color=col,
                alpha=0.75, edgecolor="black", linewidth=0.4, hatch=hatches[i], capsize=1.5,
                error_kw={"elinewidth": 0.5})
-    ax.set_xticks(np.arange(len(sizes)), [str(n) for n in sizes])
+    ax.set_xticks(np.arange(len(sizes)), [str(int(n)) for n in sizes])
     ax.set_xlabel("Constellation size $N$ (satellites)")
     ax.set_ylabel("Route churn per snapshot (%)")
     ax.grid(True, axis="y")
