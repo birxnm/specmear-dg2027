@@ -45,9 +45,9 @@ Manifold-embedded routing for low Earth orbit (LEO) satellite networks represent
 
 \section{Introduction}
 
-Low Earth Orbit (LEO) mega-constellations are now a first-class component of sixth-generation (6G) non-terrestrial networks (NTNs) [1], [2]. Their satellites move at about 7.6~km/s, so the inter-satellite link (ISL) graph and the delay of every link change continuously, and a routing controller must keep paths fresh without spending its whole budget on recomputation and signaling [3], [4].
+Low Earth Orbit (LEO) mega-constellations are now a first-class component of sixth-generation (6G) non-terrestrial networks (NTNs) \cite{b1,b2}. Their satellites move at about 7.6~km/s, so the inter-satellite link (ISL) graph and the delay of every link change continuously, and a routing controller must keep paths fresh without spending its whole budget on recomputation and signaling \cite{b3,b4}.
 
-In our previous work [9] we introduced Manifold-Embedded Adaptive Routing (MEAR). MEAR observes that the dominant continuous part of the network state, the orbital positions and velocities, lies on a smooth low-dimensional manifold. It embeds the state with diffusion maps [10] and routes with Dijkstra's algorithm [19] on a surrogate cost that combines latent-space distance, link delay and queue load. MEAR avoids training and gives three formal results, but its update rule has three practical weaknesses that become visible at scale. (i) A full $O(N^3)$ eigendecomposition is skipped whenever the \emph{consecutive} state change $\|X(t)-X(t-1)\|_F$ is below a fixed threshold $\theta$. Small changes can therefore accumulate without ever triggering a refresh. (ii) The embedding dimension is fixed at $m=10$, regardless of the spectrum. (iii) The stability guarantee covers edge costs, not the routes themselves, and near-equal paths may still swap at every snapshot.
+In our previous work \cite{b9} we introduced Manifold-Embedded Adaptive Routing (MEAR). MEAR observes that the dominant continuous part of the network state, the orbital positions and velocities, lies on a smooth low-dimensional manifold. It embeds the state with diffusion maps \cite{b10} and routes with Dijkstra's algorithm \cite{b19} on a surrogate cost that combines latent-space distance, link delay and queue load. MEAR avoids training and gives three formal results, but its update rule has three practical weaknesses that become visible at scale. (i) A full $O(N^3)$ eigendecomposition is skipped whenever the \emph{consecutive} state change $\|X(t)-X(t-1)\|_F$ is below a fixed threshold $\theta$. Small changes can therefore accumulate without ever triggering a refresh. (ii) The embedding dimension is fixed at $m=10$, regardless of the spectrum. (iii) The stability guarantee covers edge costs, not the routes themselves, and near-equal paths may still swap at every snapshot.
 
 This paper replaces the update rule of MEAR with a spectrum-guided one and adds explicit route-level guarantees. We call the result SpecMEAR+. All methods are evaluated in one open simulator, in which the original MEAR update rule is re-implemented, so that the comparison between the two versions is measured rather than quoted.
 
@@ -56,7 +56,7 @@ This paper replaces the update rule of MEAR with a spectrum-guided one and adds 
 \item A spectrum-guided refresh policy. The embedding dimension is selected from the largest diffusion eigengap with hysteresis. A drift indicator $R_t=\|A_t-A_0\|_2/g_m$ is measured relative to the \emph{last refresh}, which bounds accumulated drift; MEAR's consecutive-change test does not.
 \item Three route-level results. We restate a hop-bounded margin condition (Proposition~1), then prove a hop-free, cost-normalized margin condition that avoids its worst-case hop bound (Proposition~2) and a bound on the relative suboptimality of any reused or pinned route (Proposition~3). A margin lower bound needs only one extra Dijkstra run per destination.
 \item Margin hysteresis that keeps an existing route while its cost stays within a factor $1+h$ of the current optimum, with the loss bounded by Proposition~3. We also include a plane-stratified Nystr\"om refresh for large constellations.
-\item A reproducible evaluation on Walker-Delta constellations of 480, 720 and 1000 satellites with 30 seeds. It compares link-state routing, MEAR with full refresh, the MEAR update rule of [9], and SpecMEAR+, and reports controller time, surrogate cost gap, route churn, end-to-end delay and certificate coverage.
+\item A reproducible evaluation on Walker-Delta constellations of 480, 720 and 1000 satellites with 30 seeds. It compares link-state routing, MEAR with full refresh, the MEAR update rule of \cite{b9}, and SpecMEAR+, and reports controller time, surrogate cost gap, route churn, end-to-end delay and certificate coverage.
 \end{itemize}
 
 Code, raw results and figure scripts are publicly available at https://github.com/birxnm/specmear-dg2027.
@@ -64,13 +64,13 @@ Code, raw results and figure scripts are publicly available at https://github.co
 \section{Related Work}
 
 \subsection{Routing in LEO Constellations}
-Snapshot routing exploits the periodic topology of satellite networks by precomputing paths for discrete topology states [4]. Distributed datagram routing [5] and latency-oriented routing over laser ISLs [6] use orbital geometry directly, and topology design for fast-moving shells has been studied in [7]. Overviews of dynamic satellite routing are given in [3], [2]. Learning-based routing, such as the graph neural network with a deep Q-network in [8], is competitive but requires offline training and offers no formal stability guarantee.
+Snapshot routing exploits the periodic topology of satellite networks by precomputing paths for discrete topology states \cite{b4}. Distributed datagram routing \cite{b5} and latency-oriented routing over laser ISLs \cite{b6} use orbital geometry directly, and topology design for fast-moving shells has been studied in \cite{b7}. Overviews of dynamic satellite routing are given in \cite{b3,b2}. Learning-based routing, such as the graph neural network with a deep Q-network in \cite{b8}, is competitive but requires offline training and offers no formal stability guarantee.
 
 \subsection{Manifold Learning and Spectral Perturbation}
-Laplacian eigenmaps [11] and diffusion maps [10] embed data through eigenvectors of a graph operator, and the eigengap is a standard heuristic for choosing the embedding dimension [12]. Davis--Kahan theory [13] and its statistically convenient variant [14] bound the rotation of an eigenspace by the ratio of a perturbation norm to the eigengap. Nystr\"om methods approximate large kernel matrices from a subset of columns [15], [16]. These tools motivate our drift indicator and landmark refresh.
+Laplacian eigenmaps \cite{b11} and diffusion maps \cite{b10} embed data through eigenvectors of a graph operator, and the eigengap is a standard heuristic for choosing the embedding dimension \cite{b12}. Davis--Kahan theory \cite{b13} and its statistically convenient variant \cite{b14} bound the rotation of an eigenspace by the ratio of a perturbation norm to the eigengap. Nystr\"om methods approximate large kernel matrices from a subset of columns \cite{b15,b16}. These tools motivate our drift indicator and landmark refresh.
 
 \subsection{Relation to Our Prior Work}
-Table~\ref{tab:compare} contrasts MEAR [9] with this work. The routing surrogate is shared. The difference lies in \emph{when} the embedding is refreshed, \emph{how many} coordinates are kept, \emph{what} is guaranteed about the resulting routes, and \emph{how} the claims are evaluated.
+Table~\ref{tab:compare} contrasts MEAR \cite{b9} with this work. The routing surrogate is shared. The difference lies in \emph{when} the embedding is refreshed, \emph{how many} coordinates are kept, \emph{what} is guaranteed about the resulting routes, and \emph{how} the claims are evaluated.
 
 \begin{table}[t]
 \caption{MEAR (DG~2026) versus SpecMEAR+ (this work)}
@@ -80,7 +80,7 @@ Table~\ref{tab:compare} contrasts MEAR [9] with this work. The routing surrogate
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}p{1.3cm}p{3.1cm}p{3.45cm}@{}}
 \toprule
-Aspect & MEAR [9] & SpecMEAR+ \\
+Aspect & MEAR \cite{b9} & SpecMEAR+ \\
 \midrule
 Trigger & $\|X(t)-X(t-1)\|_F\ge\theta$ (consecutive change, fixed $\theta$) & $R_t=\|A_t-A_0\|_2/g_m>\tau$ (drift since last refresh, gap-scaled) \\
 Dimension $m$ & fixed, $m=10$ & largest eigengap, hysteresis $\kappa$ \\
@@ -99,7 +99,7 @@ At time $t$ the network is a directed graph $G_t=(V,E_t)$ of $N$ satellites. Eac
 \begin{equation}
 x_i(t)=\big[p_i(t)/s_p,\; v_i(t)/s_v,\; w_q\, q_i(t)\big],
 \end{equation}
-with position $p_i$, velocity $v_i$, normalized queue occupancy $q_i\in[0,1]$ and fixed scales $s_p, s_v, w_q$, as in [9].
+with position $p_i$, velocity $v_i$, normalized queue occupancy $q_i\in[0,1]$ and fixed scales $s_p, s_v, w_q$, as in \cite{b9}.
 
 \subsection{Diffusion Coordinates and Surrogate Cost}
 With a Gaussian kernel $K_{ij}=\exp(-\|x_i-x_j\|^2/\epsilon)$, degrees $d_i=\sum_j K_{ij}$ and $D=\mathrm{diag}(d_i)$, the symmetric operator is $A=D^{-1/2}KD^{-1/2}$, with eigenvalues $1=\lambda_0\ge\lambda_1\ge\cdots$ and unit eigenvectors $u_k$. For $\pi_i=d_i/\sum_j d_j$ and $\psi_k(i)=u_k(i)/\sqrt{\pi_i}$, the diffusion coordinates are
@@ -111,7 +111,7 @@ Each feasible edge receives the surrogate cost
 C_{ij}=\alpha\frac{\|\Phi_m(i)-\Phi_m(j)\|}{s_\Phi}+\beta\frac{d_{ij}}{s_d}+\gamma q_j,
 \label{eq:cost}
 \end{equation}
-with $\alpha+\beta+\gamma=1$ and fixed scales $s_\Phi,s_d$. These are the cost terms of [9], normalized so that each term is dimensionless. Because $d_{ij}>0$, every edge cost is bounded below by $c_{\min}>0$, which Proposition~2 exploits.
+with $\alpha+\beta+\gamma=1$ and fixed scales $s_\Phi,s_d$. These are the cost terms of \cite{b9}, normalized so that each term is dimensionless. Because $d_{ij}>0$, every edge cost is bounded below by $c_{\min}>0$, which Proposition~2 exploits.
 
 \subsection{Spectrum-Guided Dimension and Drift Gate}
 For $m_{\min}\le m\le m_{\max}$ let $g_m=\lambda_m-\lambda_{m+1}$. At each refresh SpecMEAR selects the $m$ with the largest gap and keeps the previous $m$ unless the new gap exceeds it by a factor $1+\kappa$. Let $A_0$ be the operator at the last refresh. The drift indicator
@@ -119,7 +119,7 @@ For $m_{\min}\le m\le m_{\max}$ let $g_m=\lambda_m-\lambda_{m+1}$. At each refre
 R_t=\frac{\|A_t-A_0\|_2}{\max(g_m(A_0),g_{\min})}
 \label{eq:drift}
 \end{equation}
-is the Davis--Kahan ratio [13], [14] that controls the rotation of the retained eigenspace. The cached coordinates are reused while $R_t\le\tau$. Since $A_0$ is fixed between refreshes, $R_t$ grows with \emph{accumulated} drift, whereas the MEAR test compares only consecutive snapshots. $\|A_t-A_0\|_2$ is obtained by a Lanczos iteration in $O(N^2)$ per step.
+is the Davis--Kahan ratio \cite{b13,b14} that controls the rotation of the retained eigenspace. The cached coordinates are reused while $R_t\le\tau$. Since $A_0$ is fixed between refreshes, $R_t$ grows with \emph{accumulated} drift, whereas the MEAR test compares only consecutive snapshots. $\|A_t-A_0\|_2$ is obtained by a Lanczos iteration in $O(N^2)$ per step.
 
 \subsection{Margin Hysteresis}
 Let $\Ct$ be the edge costs computed with the cached coordinates and the current delays and queues, and let $\Pt$ be the $\Ct$-optimal path for a source--destination pair. If the route $P'$ used at the previous snapshot is still feasible and $\Ct(P')\le(1+h)\Ct(\Pt)$, the controller keeps $P'$; otherwise it installs $\Pt$. Hysteresis removes route flapping between near-equal paths, which would otherwise trigger forwarding-table updates at every snapshot. Proposition~3 bounds its cost.
@@ -184,12 +184,12 @@ where $C^*$ is the optimum under the refreshed costs.
 $C(P)\le\Ct(P)+|P|\eta\le(1+h)\Ct^*+|P|\eta$. For the $C$-optimal path $P^*$, as in Proposition~2, $C^*\ge\Ct(P^*)(1-\eta/c_{\min})\ge\Ct^*(1-\eta/c_{\min})$. Subtracting and dividing gives (\ref{eq:p3}).
 \end{proof}
 
-With $h=0$, (\ref{eq:p3}) bounds the loss of plain reuse; with $\eta=0$ it reduces to $h$, the hysteresis loss. Unlike Propositions~1--2, (\ref{eq:p3}) gives a guarantee for \emph{every} route, including near-ties where exact certification is impossible. All three results concern the snapshot surrogate (\ref{eq:cost}), as in [9]. A certified upper bound on $\rho$ without a refresh remains open, so in the evaluation $\eta$ is computed from the exact aligned error as an oracle diagnostic.
+With $h=0$, (\ref{eq:p3}) bounds the loss of plain reuse; with $\eta=0$ it reduces to $h$, the hysteresis loss. Unlike Propositions~1--2, (\ref{eq:p3}) gives a guarantee for \emph{every} route, including near-ties where exact certification is impossible. All three results concern the snapshot surrogate (\ref{eq:cost}), as in \cite{b9}. A certified upper bound on $\rho$ without a refresh remains open, so in the evaluation $\eta$ is computed from the exact aligned error as an oracle diagnostic.
 
 \section{Experimental Evaluation}
 
 \subsection{Simulation Setup}
-We simulate Walker-Delta shells [17] at 550~km altitude and $53^\circ$ inclination with the three sizes of [9]: $53^\circ$:480/24/1, $53^\circ$:720/24/1 and $53^\circ$:1000/25/1, similar to deployed broadband shells [18]. Positions are propagated analytically every 10~s. Inter-plane ISLs are disabled above $50^\circ$ latitude (a pointing-rate limit) or beyond line of sight, and each one suffers an independent 1\% transient outage per snapshot. Queues are driven by routed traffic: 300 flows per snapshot with population-weighted endpoints are routed on shortest delay, node loads are normalized, and queues follow an exponential moving average with Gaussian noise. End-to-end delay adds 1.2~ms times the occupancy of each traversed queue (a full 100-packet buffer at 1~Gbps) to the propagation delay. Fifty fixed source--destination pairs per seed are routed by every method. Each run has a 300~s warm-up, used only to calibrate $\theta$ and the scales, followed by 900~s (90 snapshots). Seeds 0--29 are shared by all methods, and results are means with 95\% confidence intervals over seeds, $\bar x\pm1.96\,\sigma/\sqrt{n}$. Table~\ref{tab:params} lists the parameters. The code uses Python with NumPy and SciPy [20]. BLAS is single-threaded, and each method is charged the measured wall-clock time of the steps it executes on a laptop CPU.
+We simulate Walker-Delta shells \cite{b17} at 550~km altitude and $53^\circ$ inclination with the three sizes of \cite{b9}: $53^\circ$:480/24/1, $53^\circ$:720/24/1 and $53^\circ$:1000/25/1, similar to deployed broadband shells \cite{b18}. Positions are propagated analytically every 10~s. Inter-plane ISLs are disabled above $50^\circ$ latitude (a pointing-rate limit) or beyond line of sight, and each one suffers an independent 1\% transient outage per snapshot. Queues are driven by routed traffic: 300 flows per snapshot with population-weighted endpoints are routed on shortest delay, node loads are normalized, and queues follow an exponential moving average with Gaussian noise. End-to-end delay adds 1.2~ms times the occupancy of each traversed queue (a full 100-packet buffer at 1~Gbps) to the propagation delay. Fifty fixed source--destination pairs per seed are routed by every method. Each run has a 300~s warm-up, used only to calibrate $\theta$ and the scales, followed by 900~s (90 snapshots). Seeds 0--29 are shared by all methods, and results are means with 95\% confidence intervals over seeds, $\bar x\pm1.96\,\sigma/\sqrt{n}$. Table~\ref{tab:params} lists the parameters. The code uses Python with NumPy and SciPy \cite{b20}. BLAS is single-threaded, and each method is charged the measured wall-clock time of the steps it executes on a laptop CPU.
 
 \begin{table}[t]
 \caption{Simulation Parameters}
@@ -207,14 +207,14 @@ ISLs & +Grid, $\le$4 per satellite, $50^\circ$ latitude cut-off \\
 Snapshot interval / horizon & 10 s / 300 s warm-up + 900 s \\
 Monte Carlo runs & 30 (seeds 0--29), 50 pairs per seed \\
 Cost weights $(\alpha,\beta,\gamma)$ & (0.5, 0.3, 0.2) \\
-MEAR [9] & $m=10$, $\theta$ = 80th pctl.\ of $\|\delta X\|_F$ \\
+MEAR \cite{b9} & $m=10$, $\theta$ = 80th pctl.\ of $\|\delta X\|_F$ \\
 SpecMEAR+ & $m\in[2,12]$, $\kappa=0.1$, $\tau=0.25$, $h=1\%$ \\
 Nystr\"om landmarks & 8 per plane ($s=192$--$200$) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Methods.} \emph{Link-State (LS)}: shortest propagation delay, recomputed every snapshot. \emph{MEAR, full refresh}: surrogate (\ref{eq:cost}) with $m=10$ and a full eigendecomposition at every snapshot; this is the reference for the cost gap. \emph{MEAR [9]}: Algorithm~1 of [9], which refreshes when $\|X(t)-X(t-1)\|_F\ge\theta$ and otherwise updates eigenvalues by Rayleigh quotients on the cached eigenvectors. \emph{SpecMEAR}: eigengap dimension and drift gate only (Section~III-C). \emph{SpecMEAR+}: SpecMEAR with margin hysteresis, optionally with a Nystr\"om refresh. The \emph{cost gap} is the relative excess of a method's routes over the full-refresh optimum, both evaluated on the refreshed cost with the same $m$. \emph{Route churn} is the fraction of pairs whose path changes between consecutive snapshots; each change requires forwarding-table updates along the path.
+\textbf{Methods.} \emph{Link-State (LS)}: shortest propagation delay, recomputed every snapshot. \emph{MEAR, full refresh}: surrogate (\ref{eq:cost}) with $m=10$ and a full eigendecomposition at every snapshot; this is the reference for the cost gap. \emph{MEAR \cite{b9}}: Algorithm~1 of \cite{b9}, which refreshes when $\|X(t)-X(t-1)\|_F\ge\theta$ and otherwise updates eigenvalues by Rayleigh quotients on the cached eigenvectors. \emph{SpecMEAR}: eigengap dimension and drift gate only (Section~III-C). \emph{SpecMEAR+}: SpecMEAR with margin hysteresis, optionally with a Nystr\"om refresh. The \emph{cost gap} is the relative excess of a method's routes over the full-refresh optimum, both evaluated on the refreshed cost with the same $m$. \emph{Route churn} is the fraction of pairs whose path changes between consecutive snapshots; each change requires forwarding-table updates along the path.
 
 \begin{table*}[t]
 \caption{Routing Performance Over 30 Seeds (Mean $\pm$ 95\% CI). Speed-Up Is Relative to MEAR With Full Refresh.}
@@ -231,7 +231,7 @@ Method & Refresh (\%) & Controller time (ms) & Speed-up & Cost gap (\%) & Route 
 \end{table*}
 
 \subsection{Controller Time and Refresh Policy}
-Table~\ref{tab:main} and Fig.~\ref{fig:runtime} show the controller time per snapshot. The full eigendecomposition grows from 10.6~ms at $N=480$ to 77.3~ms at $N=1000$ and dominates MEAR with full refresh (95.2~ms at $N=1000$). With the update rule of [9], 13.5--14.0\% of snapshots trigger a refresh. SpecMEAR refreshes on only 3.4--4.6\% of snapshots, including the initial one, and is 3.9$\times$ faster than full refresh at $N=1000$ (24.5 vs.\ 95.2~ms) and 16\% faster than the prior rule (29.3~ms). It is also more faithful: its cost gap is 0.04\% versus 0.05\%, and its path agreement with the full-refresh routes is 80.9\% versus 74.8\%. The remaining time is dominated by the $O(N^2)$ kernel and Lanczos norm, which the Nystr\"om variant does not remove.
+Table~\ref{tab:main} and Fig.~\ref{fig:runtime} show the controller time per snapshot. The full eigendecomposition grows from 10.6~ms at $N=480$ to 77.3~ms at $N=1000$ and dominates MEAR with full refresh (95.2~ms at $N=1000$). With the update rule of \cite{b9}, 13.5--14.0\% of snapshots trigger a refresh. SpecMEAR refreshes on only 3.4--4.6\% of snapshots, including the initial one, and is 3.9$\times$ faster than full refresh at $N=1000$ (24.5 vs.\ 95.2~ms) and 16\% faster than the prior rule (29.3~ms). It is also more faithful: its cost gap is 0.04\% versus 0.05\%, and its path agreement with the full-refresh routes is 80.9\% versus 74.8\%. The remaining time is dominated by the $O(N^2)$ kernel and Lanczos norm, which the Nystr\"om variant does not remove.
 
 \begin{figure}[t]
 \centering
@@ -240,7 +240,7 @@ Table~\ref{tab:main} and Fig.~\ref{fig:runtime} show the controller time per sna
 \label{fig:runtime}
 \end{figure}
 
-Fig.~\ref{fig:tradeoff} sweeps $\theta$ for MEAR [9] and $\tau$ for SpecMEAR at $N=720$. SpecMEAR dominates at every operating point. At $\tau=0.25$ it refreshes 3.7\% of snapshots with a 0.032\% cost gap, whereas MEAR needs 13.5\% refreshes for a 0.039\% gap. At $\tau=0.1$ it reaches 0.001\% with 25\% refreshes, against 0.008\% with 45\% refreshes for MEAR. The consecutive-change test of MEAR cannot see drift that accumulates slowly, so it either refreshes often or lets errors build up; $R_t$ measures exactly that accumulated drift. For $\tau\ge0.5$ only the initial refresh occurs within 900~s. The diffusion geometry of a symmetric Walker shell changes slowly, which is why reuse pays off. The eigengap rule selected $m=2$ in every run, reflecting the ring structure of the shell, while [9] fixes $m=10$.
+Fig.~\ref{fig:tradeoff} sweeps $\theta$ for MEAR \cite{b9} and $\tau$ for SpecMEAR at $N=720$. SpecMEAR dominates at every operating point. At $\tau=0.25$ it refreshes 3.7\% of snapshots with a 0.032\% cost gap, whereas MEAR needs 13.5\% refreshes for a 0.039\% gap. At $\tau=0.1$ it reaches 0.001\% with 25\% refreshes, against 0.008\% with 45\% refreshes for MEAR. The consecutive-change test of MEAR cannot see drift that accumulates slowly, so it either refreshes often or lets errors build up; $R_t$ measures exactly that accumulated drift. For $\tau\ge0.5$ only the initial refresh occurs within 900~s. The diffusion geometry of a symmetric Walker shell changes slowly, which is why reuse pays off. The eigengap rule selected $m=2$ in every run, reflecting the ring structure of the shell, while \cite{b9} fixes $m=10$.
 
 \begin{figure}[t]
 \centering
@@ -273,7 +273,7 @@ $h$ (\%) & Churn (\%) & Cost gap (\%) & Delay (ms) \\
 \end{tabular}
 \end{table}
 
-End-to-end delay is within 68.8--70.1~ms for all methods, and the differences are smaller than the seed-level confidence intervals. With fair, normalized costs and fresh topology for every method, we do not observe the large delay gains over LS reported in [9]. The benefit of the manifold surrogate in this setting is reuse and stability rather than delay.
+End-to-end delay is within 68.8--70.1~ms for all methods, and the differences are smaller than the seed-level confidence intervals. With fair, normalized costs and fresh topology for every method, we do not observe the large delay gains over LS reported in \cite{b9}. The benefit of the manifold surrogate in this setting is reuse and stability rather than delay.
 
 \subsection{Route Certificates}
 Table~\ref{tab:cert} evaluates Propositions~1--3 on every reuse snapshot, using the exact aligned error $\rho$ as an oracle. Proposition~1 with $H=N-1$ certifies no route. Proposition~2 certifies 1.1--3.6\% of routes, and every certified route matches the full-refresh path, as the theory requires. Exact certification is rare because the median margin is only about 0.2\% of a route's cost in this near-tie-rich topology. Proposition~3 holds in 100\% of the cases. It is conservative (median bound 45--75\%, while the measured mean gap is 0.02--0.04\% and the maximum 2.3\%), but it is the only one of the three that gives a guarantee for every route.
@@ -314,30 +314,31 @@ Per plane & $s$ & Max $|\Delta\lambda|$ & Agree (\%) & Gap (\%) & Time (ms) Nys.
 
 \section{Discussion}
 
-The results support three findings. First, the question of \emph{when} to refresh matters more than how cheaply each refresh is approximated. Measuring drift against the last refresh and scaling it by the eigengap gives fewer refreshes and smaller errors than the consecutive-change test of [9] at every threshold. Second, in symmetric Walker shells most source--destination pairs have several near-equal routes, so exact route certification (Propositions~1--2) covers few pairs. Bounding the \emph{loss} instead (Proposition~3) and suppressing flapping with hysteresis is more useful in practice: churn drops by two thirds at a 0.2\% cost. Third, plane-stratified landmarks recover the exact routes with about 20\% of the satellites as landmarks.
+The results support three findings. First, the question of \emph{when} to refresh matters more than how cheaply each refresh is approximated. Measuring drift against the last refresh and scaling it by the eigengap gives fewer refreshes and smaller errors than the consecutive-change test of \cite{b9} at every threshold. Second, in symmetric Walker shells most source--destination pairs have several near-equal routes, so exact route certification (Propositions~1--2) covers few pairs. Bounding the \emph{loss} instead (Proposition~3) and suppressing flapping with hysteresis is more useful in practice: churn drops by two thirds at a 0.2\% cost. Third, plane-stratified landmarks recover the exact routes with about 20\% of the satellites as landmarks.
 
-\textbf{Limitations.} The certificates use the exact coordinate error as an oracle, and a certified refresh-free bound on $\rho$ is still missing. The drift indicator needs the full $O(N^2)$ operator, which now dominates the controller time. The simulator uses Keplerian orbits, fixed +Grid links, a fluid queue model and a centralized controller. It omits SGP4 perturbations, ground-station handovers, packet-level dynamics and control-plane latency. The RL baseline of [9] is not re-run, and the delay results of [9] are not re-evaluated here.
+\textbf{Limitations.} The certificates use the exact coordinate error as an oracle, and a certified refresh-free bound on $\rho$ is still missing. The drift indicator needs the full $O(N^2)$ operator, which now dominates the controller time. The simulator uses Keplerian orbits, fixed +Grid links, a fluid queue model and a centralized controller. It omits SGP4 perturbations, ground-station handovers, packet-level dynamics and control-plane latency. The RL baseline of \cite{b9} is not re-run, and the delay results of \cite{b9} are not re-evaluated here.
 
 \section{Future Work}
-Certified, refresh-free bounds on the coordinate error $\rho$, for example from block Krylov residuals, would turn the diagnostics of Section~V-D into online certificates. Incremental eigensolvers warm-started from the cached subspace and randomized range finders could reduce the refresh cost further. Packet-level simulation with SGP4 propagation, ground-station handovers and control-plane latency, and integration with RL-based routers [8] as a fallback for congestion-dominated regimes, are natural next steps.
+Certified, refresh-free bounds on the coordinate error $\rho$, for example from block Krylov residuals, would turn the diagnostics of Section~V-D into online certificates. Incremental eigensolvers warm-started from the cached subspace and randomized range finders could reduce the refresh cost further. Packet-level simulation with SGP4 propagation, ground-station handovers and control-plane latency, and integration with RL-based routers \cite{b8} as a fallback for congestion-dominated regimes, are natural next steps.
 
 \section{Conclusion}
-We extended MEAR [9] with a spectrum-guided update rule and route-level guarantees. SpecMEAR+ selects the diffusion dimension by eigengap, refreshes only when the gap-scaled drift since the last refresh exceeds a threshold, and keeps routes under a margin hysteresis whose loss is bounded by a new suboptimality result. A hop-free margin condition removes the worst-case hop bound of the earlier one. In a reproducible simulation of 480--1000-satellite Walker-Delta shells with 30 seeds, the new rule is 3.9$\times$ faster than full refresh at $N=1000$ and dominates the prior MEAR update rule over the whole refresh--accuracy trade-off. With 1\% hysteresis, route churn falls by 66\% at a 0.24\% cost gap, and Nystr\"om refreshes with 8 landmarks per plane reproduce the exact routes 5.3$\times$ faster.
+We extended MEAR \cite{b9} with a spectrum-guided update rule and route-level guarantees. SpecMEAR+ selects the diffusion dimension by eigengap, refreshes only when the gap-scaled drift since the last refresh exceeds a threshold, and keeps routes under a margin hysteresis whose loss is bounded by a new suboptimality result. A hop-free margin condition removes the worst-case hop bound of the earlier one. In a reproducible simulation of 480--1000-satellite Walker-Delta shells with 30 seeds, the new rule is 3.9$\times$ faster than full refresh at $N=1000$ and dominates the prior MEAR update rule over the whole refresh--accuracy trade-off. With 1\% hysteresis, route churn falls by 66\% at a 0.24\% cost gap, and Nystr\"om refreshes with 8 landmarks per plane reproduce the exact routes 5.3$\times$ faster.
 
 \section*{Acknowledgment}
 The authors thank the School of Software Engineering at Astana IT University for access to computational resources.
 
 \begin{thebibliography}{00}
-\bibitem{b1} S. Zhang, Y. Liu, Y. Mu, R. Schober, H. V. Poor, and L. Hanzo, ``6G wireless networks: Vision, requirements, architecture, and key technologies,'' \textit{IEEE Veh. Technol. Mag.}, vol. 17, no. 3, pp. 28--41, Sep. 2022.
+\bibitem{b1} Z. Zhang, Y. Xiao, Z. Ma, M. Xiao, Z. Ding, X. Lei, G. K. Karagiannidis, and P. Fan, ``6G wireless networks: Vision, requirements, architecture, and key technologies,'' \textit{IEEE Veh. Technol. Mag.}, vol. 14, no. 3, pp. 28--41, Sep. 2019.
 \bibitem{b2} O. Kodheli \textit{et al.}, ``Satellite communications in the new space era: A survey and future challenges,'' \textit{IEEE Commun. Surveys Tuts.}, vol. 23, no. 1, pp. 70--109, 1st Qtr. 2021.
 \bibitem{b3} X. Cao, Y. Li, X. Xiong, and J. Wang, ``Dynamic routings in satellite networks: An overview,'' \textit{Sensors}, vol. 22, no. 12, art. 4552, 2022.
 \bibitem{b4} M. Werner, ``A dynamic routing concept for ATM-based satellite personal communication networks,'' \textit{IEEE J. Sel. Areas Commun.}, vol. 15, no. 8, pp. 1636--1648, Oct. 1997.
+\bibitem{b9} G. Shuteyeva, B. Kazhymukhamet, and A. Pangerey, ``Manifold learning--driven adaptive routing for dynamic LEO satellite networks in 6G,'' in \textit{Proc. 2026 IEEE 3rd Int. Student Conf. Digital Generation (DG)}, Astana, Kazakhstan, Oct. 2026.
+\bibitem{b10} R. R. Coifman and S. Lafon, ``Diffusion maps,'' \textit{Appl. Comput. Harmon. Anal.}, vol. 21, no. 1, pp. 5--30, Jul. 2006.
+\bibitem{b19} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \textit{Numer. Math.}, vol. 1, pp. 269--271, 1959.
 \bibitem{b5} E. Ekici, I. F. Akyildiz, and M. D. Bender, ``A distributed routing algorithm for datagram traffic in LEO satellite networks,'' \textit{IEEE/ACM Trans. Netw.}, vol. 9, no. 2, pp. 137--147, Apr. 2001.
 \bibitem{b6} M. Handley, ``Delay is not an option: Low latency routing in space,'' in \textit{Proc. ACM HotNets}, 2018, pp. 85--91.
 \bibitem{b7} D. Bhattacherjee and A. Singla, ``Network topology design at 27,000 km/hour,'' in \textit{Proc. ACM CoNEXT}, 2019, pp. 341--354.
 \bibitem{b8} Y. Shi, W. Wang, X. Zhu, and H. Zhu, ``Low Earth orbit satellite network routing algorithm based on graph neural networks and deep Q-network,'' \textit{Appl. Sci.}, vol. 14, no. 9, art. 3840, 2024.
-\bibitem{b9} G. Shuteyeva, B. Kazhymukhamet, and A. Pangerey, ``Manifold learning--driven adaptive routing for dynamic LEO satellite networks in 6G,'' in \textit{Proc. IEEE 3rd Int. Student Conf. Digital Generation (DG)}, Astana, Kazakhstan, 2026.
-\bibitem{b10} R. R. Coifman and S. Lafon, ``Diffusion maps,'' \textit{Appl. Comput. Harmon. Anal.}, vol. 21, no. 1, pp. 5--30, Jul. 2006.
 \bibitem{b11} M. Belkin and P. Niyogi, ``Laplacian eigenmaps for dimensionality reduction and data representation,'' \textit{Neural Comput.}, vol. 15, no. 6, pp. 1373--1396, Jun. 2003.
 \bibitem{b12} U. von Luxburg, ``A tutorial on spectral clustering,'' \textit{Stat. Comput.}, vol. 17, no. 4, pp. 395--416, 2007.
 \bibitem{b13} C. Davis and W. M. Kahan, ``The rotation of eigenvectors by a perturbation. III,'' \textit{SIAM J. Numer. Anal.}, vol. 7, no. 1, pp. 1--46, 1970.
@@ -346,7 +347,6 @@ The authors thank the School of Software Engineering at Astana IT University for
 \bibitem{b16} C. Fowlkes, S. Belongie, F. Chung, and J. Malik, ``Spectral grouping using the Nystr\"om method,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 26, no. 2, pp. 214--225, Feb. 2004.
 \bibitem{b17} J. G. Walker, ``Satellite constellations,'' \textit{J. Br. Interplanet. Soc.}, vol. 37, pp. 559--572, 1984.
 \bibitem{b18} I. del Portillo, B. G. Cameron, and E. F. Crawley, ``A technical comparison of three low earth orbit satellite constellation systems to provide global broadband,'' \textit{Acta Astronaut.}, vol. 159, pp. 123--135, 2019.
-\bibitem{b19} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \textit{Numer. Math.}, vol. 1, pp. 269--271, 1959.
 \bibitem{b20} P. Virtanen \textit{et al.}, ``SciPy 1.0: Fundamental algorithms for scientific computing in Python,'' \textit{Nature Methods}, vol. 17, no. 3, pp. 261--272, Mar. 2020.
 \end{thebibliography}
 
