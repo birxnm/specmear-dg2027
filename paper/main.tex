@@ -181,7 +181,12 @@ where $C^*$ is the optimum under the refreshed costs.
 \end{proposition}
 
 \begin{proof}[Proof Sketch]
-$C(P)\le\Ct(P)+|P|\eta\le(1+h)\Ct^*+|P|\eta$. For the $C$-optimal path $P^*$, as in Proposition~2, $C^*\ge\Ct(P^*)(1-\eta/c_{\min})\ge\Ct^*(1-\eta/c_{\min})$. Subtracting and dividing gives (\ref{eq:p3}).
+For the route $P$ and the $C$-optimal path $P^*$, as in Proposition~2,
+\begin{align*}
+C(P)&\le\Ct(P)+|P|\eta\le(1+h)\Ct^*+|P|\eta,\\
+C^*&\ge\Ct(P^*)(1-\eta/c_{\min})\ge\Ct^*(1-\eta/c_{\min}).
+\end{align*}
+Subtracting and dividing gives (\ref{eq:p3}).
 \end{proof}
 
 With $h=0$, (\ref{eq:p3}) bounds the loss of plain reuse; with $\eta=0$ it reduces to $h$, the hysteresis loss. Unlike Propositions~1--2, (\ref{eq:p3}) gives a guarantee for \emph{every} route, including near-ties where exact certification is impossible. All three results concern the snapshot surrogate (\ref{eq:cost}), as in \cite{b9}. A certified upper bound on $\rho$ without a refresh remains open, so in the evaluation $\eta$ is computed from the exact aligned error as an oracle diagnostic.
@@ -190,6 +195,9 @@ With $h=0$, (\ref{eq:p3}) bounds the loss of plain reuse; with $\eta=0$ it reduc
 
 \subsection{Simulation Setup}
 We simulate Walker-Delta shells \cite{b17} at 550~km altitude and $53^\circ$ inclination with the three sizes of \cite{b9}: $53^\circ$:480/24/1, $53^\circ$:720/24/1 and $53^\circ$:1000/25/1, similar to deployed broadband shells \cite{b18}. Positions are propagated analytically every 10~s. Inter-plane ISLs are disabled above $50^\circ$ latitude (a pointing-rate limit) or beyond line of sight, and each one suffers an independent 1\% transient outage per snapshot. Queues are driven by routed traffic: 300 flows per snapshot with population-weighted endpoints are routed on shortest delay, node loads are normalized, and queues follow an exponential moving average with Gaussian noise. End-to-end delay adds 1.2~ms times the occupancy of each traversed queue (a full 100-packet buffer at 1~Gbps) to the propagation delay. Fifty fixed source--destination pairs per seed are routed by every method. Each run has a 300~s warm-up, used only to calibrate $\theta$ and the scales, followed by 900~s (90 snapshots). Seeds 0--29 are shared by all methods, and results are means with 95\% confidence intervals over seeds, $\bar x\pm1.96\,\sigma/\sqrt{n}$. Table~\ref{tab:params} lists the parameters. The code uses Python with NumPy and SciPy \cite{b20}. BLAS is single-threaded, and each method is charged the measured wall-clock time of the steps it executes on an Apple M4 CPU core. Comparisons between methods use paired $t$-tests over the 30 shared seeds.
+
+
+\textbf{Methods.} \emph{Link-State (LS)}: shortest propagation delay, recomputed every snapshot. \emph{MEAR, full refresh}: surrogate (\ref{eq:cost}) with $m=10$ and a full eigendecomposition at every snapshot; this is the reference for the cost gap. \emph{MEAR \cite{b9}}: Algorithm~1 of \cite{b9}, which refreshes when $\|X(t)-X(t-1)\|_F\ge\theta$ and otherwise updates eigenvalues by Rayleigh quotients on the cached eigenvectors. \emph{SpecMEAR}: eigengap dimension and drift gate only (Section~III-C). \emph{SpecMEAR+}: SpecMEAR with margin hysteresis, optionally with a Nystr\"om refresh. The \emph{cost gap} is the relative excess of a method's routes over the full-refresh optimum, both evaluated on the refreshed cost with the same $m$. \emph{Route churn} is the fraction of pairs whose path changes between consecutive snapshots; each change requires forwarding-table updates along the path.
 
 \begin{table}[t]
 \caption{Simulation Parameters}
@@ -213,8 +221,6 @@ Nystr\"om landmarks & 8 per plane ($s=192$--$200$) \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\textbf{Methods.} \emph{Link-State (LS)}: shortest propagation delay, recomputed every snapshot. \emph{MEAR, full refresh}: surrogate (\ref{eq:cost}) with $m=10$ and a full eigendecomposition at every snapshot; this is the reference for the cost gap. \emph{MEAR \cite{b9}}: Algorithm~1 of \cite{b9}, which refreshes when $\|X(t)-X(t-1)\|_F\ge\theta$ and otherwise updates eigenvalues by Rayleigh quotients on the cached eigenvectors. \emph{SpecMEAR}: eigengap dimension and drift gate only (Section~III-C). \emph{SpecMEAR+}: SpecMEAR with margin hysteresis, optionally with a Nystr\"om refresh. The \emph{cost gap} is the relative excess of a method's routes over the full-refresh optimum, both evaluated on the refreshed cost with the same $m$. \emph{Route churn} is the fraction of pairs whose path changes between consecutive snapshots; each change requires forwarding-table updates along the path.
 
 \begin{table*}[t]
 \caption{Routing Performance Over 30 Seeds (Mean $\pm$ 95\% CI). Speed-Up Is Relative to MEAR With Full Refresh.}
