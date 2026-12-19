@@ -167,11 +167,11 @@ def table_main(e1, sizes, summary):
             dly = ci(per_seed(e1, "delay_ms", N=n, method=key))
             chn = ci(100 * per_seed(e1, "churn", N=n, method=key))
             if key == "LS":
-                gap = "--"
+                gap = "n/a"
             else:
                 gap = fmt(*ci(100 * per_seed(e1, "cost_gap", N=n, method=key)), d=2)
-            sp = "--" if key == "LS" else f"{full_t / t[0]:.1f}$\\times$"
-            refs = "--" if key == "LS" else f"{ref:.1f}"
+            sp = f"{full_t / t[0]:.1f}$\\times$"
+            refs = "n/a" if key == "LS" else f"{ref:.1f}"
             lines.append(f"{lab} & {refs} & {fmt(*t)} & {sp} & {gap} & {fmt(*chn)} & {fmt(*dly, d=2)}\\\\")
             summary.setdefault("main", {}).setdefault(str(int(n)), {})[key] = dict(
                 refresh=ref, time=t, speedup=full_t / t[0], churn=chn, delay=dly,
